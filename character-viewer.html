@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090a0d" />
+    <title>The Cast — The Games People Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Manrope:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f1ede7;
+        --muted: #a8a39d;
+        --gold: #d4b477;
+        --line: #ffffff20;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #090a0d;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+      }
+      body {
+        min-height: 540px;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        touch-action: none;
+      }
+      #stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .vignette {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 52% 44%, transparent 32%, #050609b8 100%),
+          linear-gradient(
+            180deg,
+            #07080b7a,
+            transparent 24%,
+            transparent 72%,
+            #06070bd9
+          );
+      }
+      header {
+        position: fixed;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4.2vw;
+        border-bottom: 1px solid #ffffff12;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #e9e2d6;
+        font-size: 9px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+      }
+      .seal {
+        width: 29px;
+        height: 29px;
+        border: 1px solid #c9aa70;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--gold);
+        font: 17px Georgia;
+      }
+      header a {
+        color: #c9bdab;
+        text-decoration: none;
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+      header a:hover {
+        color: #fff;
+      }
+      .eyebrow {
+        position: fixed;
+        top: 17%;
+        left: 7vw;
+        z-index: 1;
+        color: var(--gold);
+        font-size: 9px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+      }
+      .title {
+        position: fixed;
+        top: 20%;
+        left: 7vw;
+        z-index: 1;
+        margin: 0;
+        font:
+          300 clamp(33px, 5vw, 64px)/0.98 Manrope,
+          sans-serif;
+        letter-spacing: -0.055em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+      .subtitle {
+        position: fixed;
+        top: calc(20% + clamp(76px, 10vw, 132px));
+        left: 7.2vw;
+        z-index: 1;
+        max-width: 250px;
+        color: #d0cbc3;
+        font-size: 12px;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+      .side-panel {
+        position: fixed;
+        z-index: 2;
+        right: 5vw;
+        top: 22%;
+        width: 185px;
+      }
+      .side-panel .small {
+        color: var(--gold);
+        font-size: 8px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+      }
+      .side-panel h2 {
+        margin: 13px 0 8px;
+        font:
+          300 22px/1.2 Manrope,
+          sans-serif;
+        text-transform: uppercase;
+      }
+      .side-panel p {
+        margin: 0;
+        color: #b8b4b0;
+        font-size: 11px;
+        line-height: 1.7;
+      }
+      .controls {
+        position: fixed;
+        z-index: 2;
+        left: 50%;
+        bottom: 118px;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid #ffffff1b;
+        background: #090b10a8;
+        backdrop-filter: blur(12px);
+      }
+      button {
+        color: #e5ded2;
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        font:
+          400 9px "DM Sans",
+          sans-serif;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        transition:
+          background 0.2s,
+          border 0.2s,
+          color 0.2s;
+      }
+      .view-button {
+        padding: 10px 12px;
+      }
+      button:hover,
+      .view-button.active {
+        background: #d4b4771a;
+        border-color: #d4b47766;
+        color: #f3d99f;
+      }
+      #spin.active {
+        color: #f3d99f;
+        border-color: #d4b47766;
+        background: #d4b4771a;
+      }
+      .selector-wrap {
+        position: fixed;
+        z-index: 2;
+        left: 50%;
+        bottom: 38px;
+        transform: translateX(-50%);
+        width: min(760px, 90vw);
+      }
+      .selector-label {
+        margin-bottom: 12px;
+        text-align: center;
+        color: #aaa49b;
+        font-size: 8px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+      .selector {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+      .character {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 14px;
+        border: 1px solid #ffffff22;
+        background: #0a0c10b8;
+        min-width: 105px;
+      }
+      .character.active {
+        border-color: #d4b477a8;
+        background: #d4b47712;
+      }
+      .swatch {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        box-shadow: 0 0 12px currentColor;
+      }
+      .character span:last-child {
+        color: #d5d0c8;
+        font-size: 8px;
+        letter-spacing: 0.15em;
+      }
+      .hint {
+        position: fixed;
+        z-index: 1;
+        bottom: 42px;
+        left: 4.2vw;
+        color: #9e9992;
+        font-size: 8px;
+        line-height: 1.8;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .hint b {
+        color: #e8dfcf;
+        font-weight: 500;
+      }
+      .index {
+        position: fixed;
+        z-index: 1;
+        right: 4.2vw;
+        bottom: 45px;
+        color: #c7b88f;
+        font:
+          300 11px Manrope,
+          sans-serif;
+        letter-spacing: 0.2em;
+      }
+      .loading {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        background: #090a0d;
+        color: #cdb477;
+        font-size: 9px;
+        letter-spacing: 0.27em;
+        text-transform: uppercase;
+        transition: opacity 0.5s;
+      }
+      .loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (max-width: 760px) {
+        body {
+          min-height: 480px;
+        }
+        header {
+          height: 64px;
+          padding: 0 20px;
+        }
+        .brand {
+          font-size: 7px;
+          letter-spacing: 0.16em;
+        }
+        .seal {
+          width: 25px;
+          height: 25px;
+        }
+        header a {
+          font-size: 7px;
+          letter-spacing: 0.1em;
+        }
+        .eyebrow {
+          top: 13%;
+          left: 7vw;
+          font-size: 7px;
+        }
+        .title {
+          top: 16%;
+          left: 7vw;
+          font-size: clamp(31px, 9vw, 48px);
+        }
+        .subtitle {
+          top: calc(16% + 93px);
+          left: 7vw;
+          font-size: 10px;
+          max-width: 170px;
+        }
+        .side-panel {
+          top: auto;
+          right: 6vw;
+          bottom: 165px;
+          width: 145px;
+          text-align: right;
+        }
+        .side-panel h2 {
+          font-size: 17px;
+          margin: 7px 0 5px;
+        }
+        .side-panel p {
+          font-size: 9px;
+        }
+        .controls {
+          bottom: 104px;
+          width: max-content;
+          max-width: 96vw;
+          gap: 1px;
+          padding: 5px;
+        }
+        .view-button {
+          padding: 9px 7px;
+          font-size: 7px;
+        }
+        .selector-wrap {
+          bottom: 22px;
+          width: 96vw;
+        }
+        .selector-label {
+          margin-bottom: 7px;
+          font-size: 7px;
+        }
+        .selector {
+          gap: 4px;
+        }
+        .character {
+          min-width: 0;
+          flex: 1;
+          justify-content: center;
+          gap: 5px;
+          padding: 9px 5px;
+        }
+        .character span:last-child {
+          font-size: 6px;
+          letter-spacing: 0.07em;
+        }
+        .hint,
+        .index {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="stage"
+      aria-label="Interactive three-dimensional character turntable"
+    ></div>
+    <div class="vignette"></div>
+    <header>
+      <div class="brand">
+        <span class="seal">✧</span> A study in human behaviour
+      </div>
+      <a href="jj.html">Return to the board ↗</a>
+    </header>
+    <div class="eyebrow">Character archive · 360° studies</div>
+    <h1 class="title">The<br />cast</h1>
+    <p class="subtitle">
+      Five figures. Five ways of moving through the same game.
+    </p>
+    <section class="side-panel" aria-live="polite">
+      <div class="small" id="characterTitle">BLUE · THE OBSERVER</div>
+      <h2 id="characterName">The Observer</h2>
+      <p id="characterDescription">
+        Quiet, watchful, strategic. Sees the shape of the whole board.
+      </p>
+    </section>
+    <div class="controls" aria-label="Character view controls">
+      <button class="view-button active" data-view="front">Front</button>
+      <button class="view-button" data-view="side">Side</button>
+      <button class="view-button" data-view="back">Back</button>
+      <button class="view-button" id="spin">
+        360° <span id="spinState">OFF</span>
+      </button>
+    </div>
+    <div class="hint">
+      <b>Drag</b> to turn &nbsp;·&nbsp; <b>Scroll</b> to zoom<br />A complete
+      figure, from every side
+    </div>
+    <div class="index" id="index">02 / 05</div>
+    <div class="selector-wrap">
+      <div class="selector-label">Choose a figure</div>
+      <nav class="selector" aria-label="Select a character">
+        <button class="character" data-id="red">
+          <i class="swatch" style="color: #a82935; background: #a82935"></i
+          ><span>RED</span>
+        </button>
+        <button class="character active" data-id="blue">
+          <i class="swatch" style="color: #7185a2; background: #7185a2"></i
+          ><span>BLUE</span>
+        </button>
+        <button class="character" data-id="gold">
+          <i class="swatch" style="color: #d9a44c; background: #d9a44c"></i
+          ><span>GOLD</span>
+        </button>
+        <button class="character" data-id="green">
+          <i class="swatch" style="color: #7c8960; background: #7c8960"></i
+          ><span>GREEN</span>
+        </button>
+        <button class="character" data-id="white">
+          <i class="swatch" style="color: #d1cbd1; background: #d1cbd1"></i
+          ><span>WHITE</span>
+        </button>
+      </nav>
+    </div>
+    <div class="loading" id="loading">Forming the figures</div>
+    <script type="module" src="./characters/viewer.js"></script>
+  </body>
+</html>
